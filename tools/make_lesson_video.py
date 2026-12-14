@@ -47,37 +47,20 @@ W, H = 1280, 720
 #   {"cue": 词, "act": "step"|"view", "n": 步数, "arg": "peek"|"home", "lead": 提前秒}
 #   动作在「cue 词发音时刻 − lead」触发；cue 找不到时按 fallback 比例
 # view 动作：peek = rotateView('x',-1) 把底层转到镜头前；home = 转回
-LESSONS = {
-    "1B": {
-        "title": "底层白棱送上顶面",
-        "title_en": "Lift bottom white edges",
-        "stage": 0,
-        "lesson": 1,
-        "segments": [
-            {"text": "这一关，我们把躺在底层的白棱，整条送上顶面。", "events": []},
-            {"text": "看这条白色棱块。白色朝下，稳稳地躺在底层。",
-             "events": [{"cue": "看", "act": "view", "arg": "peek", "lead": 0.1}]},
-            {"text": "看好。做 F2，它整条翻上顶面。",
-             "events": [{"cue": "看好", "act": "view", "arg": "home", "lead": 0.1},
-                        {"cue": "做", "act": "step", "n": 1, "lead": 0.25}]},
-            {"text": "再转动顶面，U。它的侧面就对准中心块了。",
-             "events": [{"cue": "U", "act": "step", "n": 1, "lead": 0.15}]},
-            {"text": "四条白棱都这样处理，白色十字就完成了。", "events": []},
-        ],
-        "segments_en": [
-            {"text": "In this lesson, we lift a white edge from the bottom layer all the way up to the top.", "events": []},
-            {"text": "Look at this white edge. Its white sticker faces down, resting in the bottom layer.",
-             "events": [{"cue": "Look", "act": "view", "arg": "peek", "lead": 0.15}]},
-            {"text": "Watch closely. Do F2, and it flips all the way to the top.",
-             "events": [{"cue": "Watch", "act": "view", "arg": "home", "lead": 0.15},
-                        {"cue": "Do", "act": "step", "n": 1, "lead": 0.3}]},
-            {"text": "Now turn the top face, U. Its side color lines up with the center.",
-             "events": [{"cue": "U", "act": "step", "n": 1, "lead": 0.15}]},
-            {"text": "Do the same for all four white edges, and the white cross is complete.", "events": []},
-        ],
-    },
-}
+# 15 关分段解说词与动作触发器（中 / 英）
+from lesson_scripts import LESSONS
 
+# 视角动作 → rotateView 序列（像换手一样整体翻转，只转 root 不动状态）。
+# 标准机位只看得到前/右/上三面；转左/背/下面之前必须先翻视角把该面转到
+# 镜头前，转完再翻回来 —— 观众才看得见这一层在转。
+VIEW_STEPS = {
+    "peek":    [("x", -1)],                # 窥视底层（底面转到镜头前）
+    "home":    [("x", 1)],                 # 转回正面
+    "showL":   [("y", 1)],                 # 左面转到镜头前
+    "unshowL": [("y", -1)],                # 从左面转回
+    "showB":   [("y", 1), ("y", 1)],       # 背面 180° 转到镜头前
+    "unshowB": [("y", -1), ("y", -1)],     # 从背面转回
+}
 
 def get_spec(key: str, lang: str):
     raw = LESSONS[key]
@@ -151,6 +134,10 @@ def estimate_words(text: str, duration: float, audio: Path):
     句首/句尾 cue（看/看好/Look/Watch）落在停顿边界上，非常准；
     句中 cue 按字数内插，误差 ±0.3s 以内。"""
     import re as _re
+    # 记法归一化："R 一撇" / "R prime" → "R'"，"U 2" → "U2"，
+    # 让每个公式步成为单一 token，供 step 事件 cue 精确匹配
+    text = _re.sub(r"([RLUDFB])\s*(?:一?撇|[Pp]rime)", r"\1'", text)
+    text = _re.sub(r"([RLUDFB])\s*2(?![0-9])", r"\g<1>2", text)
     chunks, buf = [], ""
     for ch in text:
         if ch in "，。？！；：、,.?!;:":
@@ -232,17 +219,24 @@ def make_tts_mimo(segments, work: Path, voice: str, rate: str):
             headers={"Authorization": f"Bearer {key}",
                      "Content-Type": "application/json"},
         )
-        try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                data = json.load(resp)
-        except Exception as e:
-            detail = ""
-            if hasattr(e, "read"):
-                try:
-                    detail = e.read().decode("utf-8", "replace")[:300]
-                except Exception:
-                    pass
-            raise SystemExit(f"MiMo TTS 请求失败 seg{i}: {e} {detail}")
+        # 网络抖动自动重试（上次批量 502 隧道错误大多可重试成功）
+        data = None
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    data = json.load(resp)
+                break
+            except Exception as e:
+                detail = ""
+                if hasattr(e, "read"):
+                    try:
+                        detail = e.read().decode("utf-8", "replace")[:300]
+                    except Exception:
+                        pass
+                if attempt == 3:
+                    raise SystemExit(f"MiMo TTS 请求失败 seg{i}: {e} {detail}")
+                print(f"    TTS seg{i} 第{attempt + 1}次失败（{e}），重试…")
+                time.sleep(4 + 4 * attempt)
 
         msg = (data.get("choices") or [{}])[0].get("message") or {}
         audio_b64 = (msg.get("audio") or {}).get("data")
@@ -341,12 +335,21 @@ async def make_tts(segments, work: Path, voice: str, rate: str):
     return durations, words_all
 
 
-def find_cue(words, cue):
-    """词级时间戳里找 cue（支持前缀/包含双向匹配）"""
+def find_cue(words, cue, occ=1):
+    """词级时间戳里找 cue 第 occ 次出现（先精确、后模糊前缀/包含）"""
+    n = 0
+    for w in words:
+        if w["text"] == cue:
+            n += 1
+            if n == occ:
+                return w["t"]
+    n = 0
     for w in words:
         t = w["text"]
-        if t == cue or t.startswith(cue) or (len(t) >= 2 and cue.startswith(t)):
-            return w["t"]
+        if t.startswith(cue) or (len(t) >= 2 and cue.startswith(t)):
+            n += 1
+            if n == occ:
+                return w["t"]
     return None
 
 
@@ -398,7 +401,7 @@ async def record(segments, durations, words_all, work: Path, locale: str):
 
         await ctx.route("https://cdn.jsdelivr.net/**", cdn_route)
         await ctx.add_init_script(
-            f"localStorage.setItem('magiccube.locale', {json.dumps(locale)});")
+            f"localStorage.setItem('cubingarc.locale', {json.dumps(locale)});")
 
         page = await ctx.new_page()
         t_page0 = time.time()
@@ -408,14 +411,25 @@ async def record(segments, durations, words_all, work: Path, locale: str):
 
         await page.evaluate(
             """async ([stage, lesson]) => {
-                const m = window.__magiccube;
+                const m = window.__cubingarc;
                 await m.setMode('tutorial');
                 await m.engine.setLesson(stage, lesson);
                 m.cube.skip();
+                // 静态视角→模型面映射（建题后立即快照；此后 rotateView 不影响它）
+                m.__staticMap = {};
+                for (const f of ['R','L','U','D','F','B'])
+                    m.__staticMap[f] = m.cube.viewFaceToModel(f);
             }""",
             [LESSONS[sys.argv[1]]["stage"], LESSONS[sys.argv[1]]["lesson"]],
         )
         await page.wait_for_timeout(800)
+
+        # 页面端串行动作队列：动画期内到达的动作排队执行，绝不丢步
+        await page.evaluate("""() => {
+            const m = window.__cubingarc;
+            m.__queue = Promise.resolve();
+            m.__act = (fn) => { m.__queue = m.__queue.then(fn).catch(() => {}); };
+        }""")
 
         t0info = await page.evaluate(
             "({perf: performance.now(), epoch: Date.now()})")
@@ -435,8 +449,9 @@ async def record(segments, durations, words_all, work: Path, locale: str):
             seg_start = now_perf()
             evs = []
             for ev in seg.get("events", []):
-                t = find_cue(words, ev.get("cue", ""))
+                t = find_cue(words, ev.get("cue", ""), ev.get("occ", 1))
                 if t is None:
+                    print(f"    ⚠ cue 未命中: {ev.get('cue', '')!r} → 按 30% 时点触发")
                     t = d * 0.3
                 t = max(0.15, t + LEAD - ev.get("lead", 0.2))
                 evs.append((t, ev))
@@ -448,16 +463,38 @@ async def record(segments, durations, words_all, work: Path, locale: str):
                 if act == "step":
                     for _ in range(ev.get("n", 1)):
                         await page.evaluate(
-                            "() => window.__magiccube.engine.demoStep()")
-                elif act == "view":
-                    axis, dirc = ("x", -1) if ev["arg"] == "peek" else ("x", 1)
+                            "() => window.__cubingarc.__act("
+                            "() => window.__cubingarc.engine.demoStep())")
+                elif act == "move":
+                    # goal 关直驱：面名经静态映射转模型面；180° 走两个 90°
                     await page.evaluate(
-                        """([a, di]) => window.__magiccube.cube
-                             .rotateView(a, di, 700)""",
-                        [axis, dirc],
+                        """([f, di, turns]) => {
+                            const m = window.__cubingarc;
+                            const mf = m.__staticMap[f] || f;
+                            m.__act(async () => {
+                                for (let i = 0; i < turns; i++)
+                                    await m.cube.doMove(mf, di,
+                                        {source: 'system', record: false,
+                                         duration: 450});
+                            });
+                        }""",
+                        [ev["face"], ev["dir"], ev.get("turns", 1)],
                     )
+                elif act == "view":
+                    dur = ev.get("dur", 700)
+                    for a, dirc in VIEW_STEPS.get(ev["arg"], []):
+                        await page.evaluate(
+                            """([a, di, dur]) => window.__cubingarc.__act(
+                                () => window.__cubingarc.cube
+                                    .rotateView(a, di, dur))""",
+                            [a, dirc, dur],
+                        )
             await sleep_to(seg_start + (d + GAP) * 1000)
             print(f"  录制 seg: 结束 {seg_start + (d + GAP) * 1000 - t0:.2f}s")
+
+        # 等动作队列排空再收尾
+        await page.evaluate("() => window.__cubingarc.__queue")
+        await page.wait_for_timeout(400)
 
         video = page.video
         await ctx.close()
@@ -484,6 +521,7 @@ def assemble(full: Path, segments, durations, work: Path, srt: Path,
             "-af", "adelay=400|400,apad",
             "-t", f"{length:.3f}",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-threads", "4",
             "-c:a", "aac", "-ar", "44100",
             "-pix_fmt", "yuv420p",
             str(seg_mp4),
@@ -510,6 +548,7 @@ def assemble(full: Path, segments, durations, work: Path, srt: Path,
         "PrimaryColour=&H00E6EEF2,OutlineColour=&H66000000,Outline=1.5,"
         "Shadow=1,MarginV=60,MarginL=6,MarginR=170'",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        "-threads", "4",
         "-c:a", "copy",
         str(final),
     ], cwd=work)
@@ -542,8 +581,12 @@ async def main():
         spec["segments"], durations, words_all, work, spec["locale"])
 
     print("[4/4] 合成视频…")
+    # 标题里的半角 / 会被 ffmpeg 当路径分隔符（4A/4B 中文标题含 "UL / UR"），
+    # 非法文件名字符统一替换为全角 ／
+    import re as _re
+    safe = _re.sub(r'[\\/:*?"<>|]', "／", f"{key}_{spec['title']}")
     final = assemble(full, spec["segments"], durations, work, srt,
-                     f"{key}_{spec['title']}", offset, spec["font"])
+                     safe, offset, spec["font"])
     print(f"\n完成 → {final}")
 
 

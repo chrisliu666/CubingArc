@@ -4,3 +4,4 @@ node_modules/
 .workbuddy/
 .env
 out/
+__pycache__/
