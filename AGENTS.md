@@ -26,14 +26,19 @@ cubingarc/
     ├── i18n.js          # 三语字典（简体 / 繁體 / English）、t() 查词、语言切换
     ├── solver/
     │   ├── lbl.js       # 纯逻辑层先法求解器（不依赖 Three.js，可 Node 测试）
-    │   └── selftest.js  # 求解器自检（控制台）
+    │   ├── selftest.js  # 求解器自检（控制台）
+    │   └── test.node.mjs
     └── tutorial/
         ├── lessons.js   # 七阶段 15 关课程与公式配置
         ├── engine.js    # 教学状态机（步进校验 / 撤销 / 演示）
         ├── ui.js        # 教学侧栏 UI
-        └── verify.js    # 公式自检脚本
+        ├── verify.js    # 公式自检脚本
+        ├── test.engine.mjs
+        └── test.drag.mjs
 └── tools/
-    └── make_lesson_video.py  # 教学视频流水线（TTS 配音 + Playwright 录屏 + ffmpeg 合成）
+    ├── make_lesson_video.py  # 教学视频流水线（TTS 配音 + Playwright 录屏 + ffmpeg 合成）
+    ├── lesson_scripts.py     # 各关解说词与动作触发
+    └── batch_videos.sh       # 批量出片脚本
 ```
 
 ## 教学视频流水线（tools/make_lesson_video.py）
@@ -68,7 +73,7 @@ python tools/make_lesson_video.py 1B en     # 英文
 | `constructor(scene, opts)` | 构建 27 个小方块（3×3×3）；`opts.colorScheme` 初始配色 |
 | `doMove(face, dir, opts)` | 排队旋转 + 记录历史；`opts`: `{ source, record, duration }` |
 | `scramble(moves)` | 随机打乱 N 步（快速动画） |
-| `solve()` | 逆序还原 |
+| `solve()` | 逆序反转 `moveHistory` 还原（UI 的「还原」默认走 LBL 求解器，这里只是失败兜底） |
 | `skip()` | 跳过剩余动画，瞬时完成 |
 | `reset(opts)` | **async**。重置到初始状态（动画中也可调用，先收尾再重建）；`opts.colorScheme` 切换配色 |
 | `root` | 承载全部小方块的 `THREE.Group`；整体翻转只转它，块自身坐标不变 |
@@ -82,7 +87,7 @@ python tools/make_lesson_video.py 1B en     # 英文
 | `applyMovesInstant(moves)` | 瞬时建题：安全清队列 → 重建 → 瞬间执行（不记历史） |
 | `setInteractionLocked(locked)` | 锁定用户输入（拖拽/按钮/键盘）；`source:'system'` 不受影响 |
 | `onMoveComplete(face, dir, source)` | 旋转完成回调（`source`: `'user'`/`'system'`，含拖拽） |
-| `startDrag / updateDrag / endDrag` | 鼠标拖拽转面 API |
+| `startDrag / updateDrag / endDrag` | 指针拖拽转面 API（鼠标 / 触摸同一套） |
 
 **面命名约定：** R / L / U / D / F / B（标准魔方记法）
 
@@ -105,9 +110,6 @@ python tools/make_lesson_video.py 1B en     # 英文
 5. 绑定 UI 按钮事件和键盘快捷键
 6. 主渲染循环
 7. 模式切换（自由 / 层先法教学）与回正视角
-8. **自动取景**：可用区域 = 顶部模式栏以下、底部控制面板以上；用 `setViewOffset` 把视觉中心移过去，
-   再按 8 个角点的真实投影迭代出相机距离（目标 = min(窗口高 54%, 可用区 94%)）。
-   改面板高度、加按钮、换配色都不用再手调相机；用户手动缩放过后 `viewAdjusted` 会阻止自动改距离
 8. **自动取景**：可用区域 = 顶部模式栏以下、底部控制面板以上；用 `setViewOffset` 把视觉中心移过去，
    再按 8 个角点的真实投影迭代出相机距离（目标 = min(窗口高 54%, 可用区 94%)）。
    改面板高度、加按钮、换配色都不用再手调相机；用户手动缩放过后 `viewAdjusted` 会阻止自动改距离
@@ -162,7 +164,7 @@ node src/tutorial/test.drag.mjs      # 15 关模拟鼠标拖拽（含一次拖 1
 浏览器里还有 `import('./src/solver/selftest.js').then(m => m.run())`，
 会额外跑一次「当前魔方真实状态 → 求解 → 应用 → 是否复原」的闭环。
 
-求解器导出 `exportState()` / `solve()` 的约定：块结构 `{kind, home, pos, bx, by, bz}`，
+求解器输入来自 `cube.exportState()`、输出由 `lbl.solve()` 给出，约定块结构 `{kind, home, pos, bx, by, bz}`，
 `bx/by/bz` 是块局部 x/y/z 轴在当前坐标系中的像；`dir=1` 一律是从该面外侧看顺时针。
 
 ### 教学模式操作约定
@@ -183,7 +185,7 @@ node src/tutorial/test.drag.mjs      # 15 关模拟鼠标拖拽（含一次拖 1
 - 回正视角悬浮按钮（`#btn-reset-view`，在 canvas 容器右下角、躲开底部面板）
 - 整体翻转按钮（6 个：x/y/z × 正反，只转 `root` 不动状态）
 - 打乱步数输入框
-- 打乱 / 还原 / 重置按钮
+- 打乱 / 还原（LBL 求解器）/ 重置按钮
 - 步数 / 状态信息
 
 ## 键盘快捷键
@@ -198,8 +200,9 @@ node src/tutorial/test.drag.mjs      # 15 关模拟鼠标拖拽（含一次拖 1
 | `B` / `b` | 后面 顺时针/逆时针 |
 | `s` | 打乱（仅自由模式） |
 | `x` / `X` | 整体绕 x 轴翻转（同 R / R'），`y`、`z` 同理 |
-| `Enter` | 还原（仅自由模式） |
+| `Enter` | 还原（仅自由模式；走 LBL 求解器） |
 | `0` | 回正视角（恢复本关标准朝向 + 自动取景） |
+| `Esc` | 跳过剩余动画 |
 
 ## 运行方式
 
@@ -220,23 +223,26 @@ npx serve .
 
 ### 修改颜色
 
-编辑 `cube.js` 中的 `FACE_COLORS` 对象：
+编辑 `cube.js` 中的 `COLOR_SCHEMES`（`free` 自由模式 / `tutorial` 教学模式两套，色值含义相同）：
 
 ```js
-const FACE_COLORS = {
-  right: 0xc41e3a,   // 红
-  left:  0xff5800,   // 橙
-  up:    0xffffff,   // 白
-  down:  0xffd500,   // 黄
-  front: 0x009e60,   // 绿
-  back:  0x0051ba,   // 蓝
-  inner: 0x1a1a1a,   // 内部黑色（缝隙）
+export const COLOR_SCHEMES = {
+  free: {
+    right: 0xc41e3a,   // 红
+    left:  0xff5800,   // 橙
+    up:    0xffffff,   // 白
+    down:  0xffd500,   // 黄
+    front: 0x009e60,   // 绿
+    back:  0x0051ba,   // 蓝
+    inner: INNER_COLOR,
+  },
+  // tutorial 为白底黄顶（front/back 与 free 对调，手性不变）
 };
 ```
 
 ### 修改动画速度
 
-在 `main.js` 中创建魔方时传入 `animSpeedMs`：
+在 `main.js` 中创建魔方时传入 `animSpeedMs`（默认 120，当前也是 120）：
 
 ```js
 const cube = new RubiksCube(scene, { animSpeedMs: 80 });
@@ -244,12 +250,13 @@ const cube = new RubiksCube(scene, { animSpeedMs: 80 });
 
 ### 调整视角
 
-修改相机位置和 OrbitControls 的 min/maxDistance：
+相机方向由 `HOME_DIR` 与距离系数决定，`OrbitControls` 的 `min/maxDistance` 在同一处：
 
 ```js
-camera.position.set(6.0, 4.3, 6.9);
+const HOME_DIR = new THREE.Vector3(6.0, 4.3, 6.9).normalize();
+camera.position.copy(HOME_DIR).multiplyScalar(10.1);
 controls.minDistance = 3.5;
-controls.maxDistance = 12;
+controls.maxDistance = 24;
 ```
 
 ## 已知限制
@@ -257,7 +264,7 @@ controls.maxDistance = 12;
 - 还原默认走 `src/solver/lbl.js` 的层先法求解器，**任意合法局面都能解**，但不是最优解（约 190 步）；`cube.solve()` 的"反转历史"仍在，仅作求解失败时的兜底
 - 不支持中间层旋转（M/E/S）—— 始终单层操作
 - 单次拖拽手势吸附到最近的 90° 倍数（最多 180°，一次拖半圈即 F2/U2/R2）；不足 30° 回弹。180° 手势按两个 90° 原子上报（`onMoveComplete` 触发两次），与拖两次完全等价
-- 不支持触摸拖动旋转面（仅 OrbitControls 操控视角）
+- 转面用 Pointer Events 实现，鼠标以外的指针（触摸等）走同一套逻辑；但未针对移动端做专门调参，和 OrbitControls 的单指手势可能抢事件
 
 ## 开发原则
 
