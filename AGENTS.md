@@ -18,7 +18,8 @@ cubingarc/
 ├── index.html          # 入口页面（模式切换栏 + 教学侧栏容器）
 ├── style.css           # 样式
 ├── AGENTS.md           # AI agent 项目开发指南（本文件）
-├── README.md           # 用户文档
+├── README.md           # 英文文档（English）
+├── README_zh-CN.md     # 中文文档（简体）
 └── src/
     ├── cube.js          # 魔方核心模型（队列 / 配色方案 / 遮罩 / 建题 / 整体翻转）
     ├── main.js          # 应用入口 / 场景 / 模式切换 / UI 绑定

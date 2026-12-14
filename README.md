@@ -1,185 +1,191 @@
-# CubingArc（魔方轨迹）— 3D 魔方模拟器
+<div align="center">
 
-CubingArc（魔方轨迹）是一个基于 Three.js 的 3D 魔方模拟器，纯前端运行，无需任何构建工具或后端服务。
+[![简体中文](https://img.shields.io/badge/简体中文-切换到中文版-blue?style=for-the-badge)](README_zh-CN.md)
 
-## 功能
+</div>
 
-- **3D 魔方** — 完整的 3×3×3 魔方，带黑色边框和真实颜色
-- **鼠标拖拽旋转视角** — 左键拖拽旋转，滚轮缩放
-- **鼠标直接拖拽转面** — 直接在面上点击拖拽即可旋转该面
-- **手动逐面旋转** — 点击按钮或按键盘旋转任意面
-- **自动打乱** — 随机打乱 N 步（步数可调）
-- **自动还原** — 内置层先法求解器，任意合法局面都能求解（约 190 步，动画演示）
-- **整体翻转** — 像真人换手一样把魔方绕 x / y / z 转 90°，看清任意一面
-- **键盘快捷键** — 双手不离键盘即可操作
-- **层先法教学模式** — 7 阶段 15 关交互式 LBL 教学：步骤引导、聚焦遮罩、单步/自动演示、走错撤销、进度保存；侧栏为 HUD 战术控制台风格
-- **三语界面** — 简体中文 / 繁體中文 / English，顶部模式栏右侧下拉一键切换（记住选择）
+# CubingArc (魔方轨迹) — 3D Rubik's Cube Simulator
 
-## 线上快速开始
+CubingArc (魔方轨迹) is a Three.js-based 3D Rubik's Cube simulator that runs entirely in the frontend — no build tools or backend services required.
 
-打开浏览器访问 https://chrisliu666.github.io/CubingArc/ 
+## Features
 
-## 本地快速开始
+- **3D Rubik's Cube** — A complete 3×3×3 cube with black borders and authentic colors
+- **Drag to rotate the view** — Left-click and drag to orbit, scroll to zoom
+- **Drag faces directly** — Click and drag on any face to turn it
+- **Manual face turns** — Click buttons or use the keyboard to turn any face
+- **Auto scramble** — Randomly scramble N moves (adjustable)
+- **Auto solve** — Built-in layer-by-layer solver that solves any legal state (~190 moves, animated)
+- **Whole-cube rotation** — Like a real person regripping, rotate the whole cube 90° around x / y / z to see any side
+- **Keyboard shortcuts** — Full control without leaving the keyboard
+- **Layer-by-layer tutorial mode** — 7 stages, 15 interactive LBL lessons: step guidance, focus masks, single-step/auto demos, undo on mistakes, progress saving; the sidebar uses a HUD tactical-console style
+- **Trilingual UI** — Simplified Chinese / Traditional Chinese / English, switchable from the dropdown on the right of the top mode bar (your choice is remembered)
 
-确保已安装 [Node.js](https://nodejs.org/) 或 [Python 3](https://www.python.org/)，克隆或下载本项目后：
+## Live Demo
+
+Open your browser and visit https://chrisliu666.github.io/CubingArc/
+
+## Local Quick Start
+
+Make sure [Node.js](https://nodejs.org/) or [Python 3](https://www.python.org/) is installed, then clone or download this project:
 
 ```bash
-# 方式一：Python
+# Option 1: Python
 python -m http.server 8000
 
-# 方式二：Node.js
+# Option 2: Node.js
 npx serve .
 
-# 方式三：使用 VS Code 的 Live Server 插件
-# 右键 index.html → Open with Live Server
+# Option 3: VS Code Live Server extension
+# Right-click index.html → Open with Live Server
 ```
 
-打开浏览器访问 `http://localhost:8000`。
+Open your browser and visit `http://localhost:8000`.
 
 
-> **注意：** 由于使用了 JavaScript ES Module，不能直接双击 `index.html` 打开。某些浏览器会因 CORS 策略阻止模块加载，请务必通过 HTTP 服务器访问。
+> **Note:** Because the project uses JavaScript ES Modules, you cannot simply double-click `index.html` to open it. Some browsers block module loading under CORS rules when opened via `file://`, so always serve it over HTTP.
 
-## 操作说明
+## Controls
 
-### 鼠标直接拖拽转面
+### Drag faces directly
 
-直接在魔方面上点击并拖拽即可旋转该面，操作更直观。拖拽超过一定距离后自动识别顺/逆时针方向并执行旋转；一次拖半圈（180°）就等于 F2 / U2 / R2。
+Click and drag directly on a cube face to turn it — more intuitive than anything else. Once the drag passes a threshold, the direction (clockwise / counter-clockwise) is recognized automatically and the turn is executed; dragging a half circle (180°) in one gesture equals F2 / U2 / R2.
 
-鼠标在魔方上悬停时光标变为 **手形**，拖拽时变为 **抓取**。
+The cursor becomes a **hand** when hovering over the cube and a **grabbing** cursor while dragging.
 
-### 视角控制
+### View control
 
-| 操作 | 方式 |
+| Action | How |
 |---|---|
-| 旋转视角 | 鼠标左键拖拽 |
-| 缩放 | 鼠标滚轮 |
+| Rotate view | Left-click and drag |
+| Zoom | Mouse wheel |
 
-### 键盘快捷键
+### Keyboard shortcuts
 
-| 按键 | 动作 |
+| Key | Action |
 |---|---|
-| `R` / `r` | 右面 顺时针 / 逆时针 |
-| `L` / `l` | 左面 顺时针 / 逆时针 |
-| `U` / `u` | 上面 顺时针 / 逆时针 |
-| `D` / `d` | 下面 顺时针 / 逆时针 |
-| `F` / `f` | 前面 顺时针 / 逆时针 |
-| `B` / `b` | 后面 顺时针 / 逆时针 |
-| `x` / `X` | 整体绕 x 轴翻转（同 R / R'），`y`、`z` 同理 |
-| `s` | 打乱（仅自由模式） |
-| `Enter` | 还原（仅自由模式），`z` 让位给整体翻转 |
-| `0` | 回正视角（恢复本关的标准朝向与取景） |
-| `Esc` | 跳过剩余动画 |
+| `R` / `r` | Right face clockwise / counter-clockwise |
+| `L` / `l` | Left face clockwise / counter-clockwise |
+| `U` / `u` | Upper face clockwise / counter-clockwise |
+| `D` / `d` | Down face clockwise / counter-clockwise |
+| `F` / `f` | Front face clockwise / counter-clockwise |
+| `B` / `b` | Back face clockwise / counter-clockwise |
+| `x` / `X` | Whole-cube rotation around the x axis (same as R / R'); `y` and `z` likewise |
+| `s` | Scramble (free mode only) |
+| `Enter` | Solve (free mode only) — `z` is reserved for whole-cube rotation |
+| `0` | Reset view (restore the standard orientation and framing of the current lesson) |
+| `Esc` | Skip remaining animations |
 
-大写字母为顺时针（标准魔方记法，与同名按钮一致），小写字母为逆时针（从该面外侧向中心看）。
+Uppercase letters mean clockwise (standard cube notation, matching the like-named buttons); lowercase letters mean counter-clockwise (viewed from outside that face toward the center).
 
-### 整体翻转（换手）
+### Whole-cube rotation (regrip)
 
-真人做层先法时会不停换手把要做的层转到眼前，所以魔方也能整体翻：
+When a real person works through the layer-by-layer method, they keep regripping the cube to bring the layer they're working on into view. The cube can do the same:
 
-- 控制面板第二行的 `x` / `x'` / `y` / `y'` / `z` / `z'` 按钮
-- 键盘 `x` / `y` / `z`（同 R / U / F 方向），按住 Shift 反向
+- The `x` / `x'` / `y` / `y'` / `z` / `z'` buttons on the second row of the control panel
+- Keyboard `x` / `y` / `z` (same direction as R / U / F); hold Shift for the opposite direction
 
-整体翻转只改变观察角度，不动魔方状态 —— 教学关卡的判定、聚焦遮罩都不受影响。
-注意面按钮始终对应「魔方自己的面」：把魔方翻过来后，`R` 转的仍是物理上的右面，
-这和真实魔方记法一致（公式里的 R 就是那个面）。
+Whole-cube rotation only changes the viewing angle — it never touches the cube state, so lesson checks and focus masks are unaffected.
+Note that the face buttons always refer to "the cube's own faces": after flipping the cube over, `R` still turns the physical right face —
+just like real cube notation (the R in an algorithm is that face).
 
-### 按钮操作
+### Buttons
 
-屏幕底部控制面板：
+The control panel at the bottom of the screen:
 
-- **面按钮（R / R' / L / L' 等）** — 逐面旋转
-- **整体翻转按钮（x / x' / y / y' / z / z'）** — 换手观察，不改魔方状态
-- **打乱步数输入框** — 设置打乱步数（5~100）
-- **打乱** — 随机打乱魔方
-- **还原** — 逆序还原魔方
-- **重置** — 立即重置到初始状态
+- **Face buttons (R / R' / L / L' etc.)** — turn individual faces
+- **Whole-cube rotation buttons (x / x' / y / y' / z / z')** — regrip for a better view; does not change the cube state
+- **Scramble steps input** — set the number of scramble moves (5–100)
+- **Scramble** — randomly scramble the cube
+- **Solve** — restore the cube in reverse order
+- **Reset** — instantly reset to the initial state
 
-## 多语言
+## Multi-language
 
-顶部模式栏右侧的语言下拉可在 **简体中文 / 繁體中文 / English** 间切换，整个界面
-（含教学侧栏的关卡口诀、键位提示与报错文案）即时跟随，选择存在浏览器里。
-课程文案以简体版为准，繁体与英文为对照翻译。
+The language dropdown on the right of the top mode bar switches between **Simplified Chinese / Traditional Chinese / English**. The entire UI
+(including lesson mnemonics, key hints and error messages in the tutorial sidebar) updates instantly, and your choice is stored in the browser.
+The lesson text takes the Simplified Chinese version as the source of truth; Traditional Chinese and English are parallel translations.
 
-## 层先法教学模式
+## Layer-by-Layer Tutorial Mode
 
-顶部切换栏进入【层先法教学】。教学模式使用国际标准 **白底（D）黄顶（U）** 配色，按七阶段 15 关学习层先法（LBL）。
-右侧教学侧栏为 **HUD 战术控制台风格**：琥珀/钢蓝配色、切角面板、菱形 LED。
-排版为**一页设计**（无需滚动）：7 个阶段按钮 4 列等宽网格对齐，每个胶囊固定两行——
-序号（阶段1 / Stage 1）一行、阶段名一行；子关标签与阶段标签同一套边距规格，
-任何语言下文本都完整换行显示、不截断。
+Switch to 【层先法教学】(Layer-by-Layer Tutorial) from the top mode bar. Tutorial mode uses the international-standard **white on the bottom (D), yellow on top (U)** color scheme and teaches the layer-by-layer (LBL) method across 7 stages and 15 lessons.
+The tutorial sidebar on the right uses a **HUD tactical-console style**: amber / steel-blue palette, chamfered panels, diamond LEDs.
+The layout is a **single-page design** (no scrolling): the 7 stage buttons sit in an equal-width 4-column grid, and every capsule is exactly two lines —
+one line for the number (Stage 1 / 阶段1) and one for the stage name. Sub-lesson labels share the same margin spec as stage labels, so text wraps in full and is never clipped in any language.
 
-**阶段 1-2 采用"翻过来做"的教法**（更贴近新手习惯）：进关时自动把魔方整体翻成 **白面朝上**，
-先把白色层拼在顶面（看得见、好下手），拼完再翻回去，白色层就是底层。所以这两个阶段的
-公式是按"顶面视角"写的（U 就是你看到的顶面），面名随视角走，翻面后按键也跟着换。
+**Stages 1–2 teach the "flip it over" approach** (closer to a beginner's habits): on entering a lesson the cube is automatically rotated to **white face up**,
+so the white layer is built on top (visible and easy to reach). When it's done, flip the cube back and the white layer becomes the bottom layer. That's why the
+algorithms in these two stages are written from the "top-face view" (U is the top face you see): face names follow the view, and the keys change accordingly after the flip.
 
-| 阶段 | 内容 | 子关 |
+| Stage | Content | Sub-lessons |
 |---|---|---|
-| 1 | 顶层白色十字（白面朝上） | 1A 基础拼十字（自由达标）、1B 底层白棱送上顶面、1C 顶面翻转白棱扶正 |
-| 2 | 复原白色角块（白面朝上） | 2A/2B/2C 白色朝右/朝下/朝前 |
-| 3 | 中层棱块 | 3A 向右入槽、3B 向左入槽 |
-| 4 | 顶面十字 | 4A 一字、4B 小拐弯 |
-| 5 | 复原顶面全黄 | 5A 右小鱼、5B 左小鱼 |
-| 6 | 顶角归位 | 6A 同色"眼睛" |
-| 7 | 顶棱归位 | 7A/7B 逆/顺时针三棱换 |
+| 1 | Top-layer white cross (white face up) | 1A Basic cross (free solve), 1B Lift bottom white edges to the top, 1C Flip the twisted white edge upright |
+| 2 | Solve the white corners (white face up) | 2A/2B/2C White on the right / facing down / in front |
+| 3 | Middle-layer edges | 3A Insert to the right, 3B Insert to the left |
+| 4 | Top cross | 4A The line, 4B The hook |
+| 5 | Solve the whole yellow top | 5A Right fish, 5B Left fish |
+| 6 | Permute the top corners | 6A Matching "eyes" |
+| 7 | Permute the top edges | 7A/7B Counter-/clockwise 3-edge swap |
 
-- **聚焦遮罩**：每关只高亮当前目标贴纸（其余置灰），可切换【显示全色】
-- **公式步骤条**：绿色打勾=已完成，高亮=当前步（含 180° 半完成态提示），下方给出动作说明与键位（随界面语言）
-- **单步提示 / 自动演示**：450ms 慢速动画演示，演示期间锁定转动（视角仍可旋转）
-- **走错容错**：转错红字提示 +【撤销上一步】（或自己转回）；用其他手法提前复原同样算过关
-- **进度保存**：完成标记存在浏览器 localStorage，子关显示绿点
-- **回正视角**：悬浮在魔方区右下角（快捷键 `0`），一键回到本关标准朝向 + 自动取景
-- 教学模式下隐藏打乱/还原/重置与 `s`/`Enter` 快捷键，防止误触破坏关卡
+- **Focus mask**: each lesson highlights only the current target stickers (the rest are grayed out); toggle 【显示全色】(show full colors) as you like
+- **Algorithm step bar**: green check = done, highlight = current step (including the 180° half-done state), with action descriptions and keys below (following the UI language)
+- **Single-step hints / auto demo**: 450ms slow-motion demo; turning is locked during the demo (the view can still rotate)
+- **Mistake tolerance**: a wrong turn shows a red message plus 【撤销上一步】(undo last step) — or turn it back yourself; solving early with a different method also counts as passing
+- **Progress saving**: completion marks are stored in browser localStorage; finished sub-lessons show a green dot
+- **Reset view**: floats at the bottom-right of the cube area (shortcut `0`); one click restores the standard orientation of the current lesson with automatic framing
+- Scramble / Solve / Reset buttons and the `s` / `Enter` shortcuts are hidden in tutorial mode to prevent accidental state changes
 
-### 公式自检
+### Algorithm self-check
 
-控制台运行（页面加载后）：
+Run in the browser console (after the page loads):
 
 ```js
 import('./src/tutorial/verify.js').then(m => m.run())
 ```
 
-逐一验证所有引导关 `setupMoves + guideMoves` 回到复原态（位姿误差 < 1e-4）。
+Verifies for every guided lesson that `setupMoves + guideMoves` returns the cube to the solved state (pose error < 1e-4).
 
-### 求解器自检
+### Solver self-check
 
 ```js
 import('./src/solver/selftest.js').then(m => m.run())
 ```
 
-随机打乱若干局并在纯逻辑模型上验证求解结果，另外会拿当前魔方的真实状态跑一次
-「求解 → 应用 → 是否复原」的闭环。
+Scrambles several random states and verifies the solver's output on the pure logic model; it also takes the real current cube state through a full
+"solve → apply → is it solved?" loop.
 
-## 目录结构
+## Project Structure
 
 ```
 cubingarc/
-├── index.html       # 入口页面（模式切换栏 + 教学侧栏容器）
-├── style.css        # 样式
-├── AGENTS.md        # 项目开发指南
-├── README.md        # 本文件
+├── index.html       # Entry page (mode bar + tutorial sidebar container)
+├── style.css        # Styles
+├── AGENTS.md        # Project development guide for AI agents
+├── README.md        # This file (English)
+├── README_zh-CN.md  # Simplified Chinese documentation
 └── src/
-    ├── cube.js      # 魔方核心模型（队列 / 配色方案 / 遮罩 / 建题 / 整体翻转）
-    ├── main.js      # 应用入口 / 场景 / 模式切换 / UI 绑定
-    ├── i18n.js      # 三语字典（简体 / 繁體 / English）与查词、语言切换
+    ├── cube.js      # Core cube model (queue / color schemes / masks / setup / whole-cube rotation)
+    ├── main.js      # App entry / scene / mode switching / UI bindings
+    ├── i18n.js      # Trilingual dictionary (Simplified / Traditional / English), lookup and language switching
     ├── solver/
-    │   ├── lbl.js       # 纯逻辑层先法求解器（不依赖 Three.js）
-    │   └── selftest.js  # 求解器自检
+    │   ├── lbl.js       # Pure-logic layer-by-layer solver (no Three.js dependency)
+    │   └── selftest.js  # Solver self-check
     └── tutorial/
-        ├── lessons.js   # 七阶段 15 关课程与公式配置（zh-CN 文案单一事实源）
-        ├── engine.js    # 教学状态机（步进校验 / 撤销 / 演示）
-        ├── ui.js        # 教学侧栏 UI
-        └── verify.js    # 公式自检脚本
+        ├── lessons.js   # 7-stage / 15-lesson curriculum and algorithm config (zh-CN is the single source of truth)
+        ├── engine.js    # Tutorial state machine (step verification / undo / demo)
+        ├── ui.js        # Tutorial sidebar UI
+        └── verify.js    # Algorithm self-check script
 ```
 
-## 技术栈
+## Tech Stack
 
-- [Three.js](https://threejs.org/) — 3D 渲染引擎
-- [OrbitControls](https://threejs.org/docs/#examples/en/controls/OrbitControls) — 视角控制
-- 原生 ES Modules — 无需构建工具
+- [Three.js](https://threejs.org/) — 3D rendering engine
+- [OrbitControls](https://threejs.org/docs/#examples/en/controls/OrbitControls) — view control
+- Native ES Modules — no build tools required
 
-## ☕ 支持独立开发
+## ☕ Support Independent Development
 
-如果你觉得我的项目对你有帮助，
-欢迎请我喝杯咖啡，支持后续开发。
+If you find this project helpful,
+consider buying me a coffee to support continued development.
 
-[❤️ 支持我的开发工作 https://afdian.com/a/chrisliu666](https://afdian.com/a/chrisliu666)
+[❤️ Support my work https://afdian.com/a/chrisliu666](https://afdian.com/a/chrisliu666)
