@@ -249,7 +249,7 @@ createTutorialUI({
 });
 
 /* 录制/自动化钩子：tools/make_lesson_video.py 程序化驱动用 */
-window.__magiccube = {
+window.__cubingarc = {
   cube,
   engine,
   setMode: (m) => setMode(m),

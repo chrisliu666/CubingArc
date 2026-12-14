@@ -1,8 +1,8 @@
-# AGENTS.md — MagicCube 项目开发指南
+# AGENTS.md — CubingArc（魔方轨迹）项目开发指南
 
 ## 项目概述
 
-MagicCube 是一个基于 Three.js 的 3D 魔方模拟器，纯前端运行。支持鼠标拖拽旋转视角、手动逐面旋转、自动打乱、自动还原。
+CubingArc（魔方轨迹）是一个基于 Three.js 的 3D 魔方模拟器，纯前端运行。支持鼠标拖拽旋转视角、手动逐面旋转、自动打乱、自动还原。
 
 ## 技术栈
 
@@ -14,7 +14,7 @@ MagicCube 是一个基于 Three.js 的 3D 魔方模拟器，纯前端运行。�
 ## 目录结构
 
 ```
-magiccube/
+cubingarc/
 ├── index.html          # 入口页面（模式切换栏 + 教学侧栏容器）
 ├── style.css           # 样式
 ├── AGENTS.md           # AI agent 项目开发指南（本文件）
@@ -49,7 +49,7 @@ python tools/make_lesson_video.py 1B en     # 英文
   > 「标点切句 + 字数比例 + silencedetect 停顿吸附」估算词级时刻。
 - **动作同步**：脚本每段带 `events`（cue 词 + act step/view），动作压在解说词发音时刻；
   `view: peek/home` 驱动 `cube.rotateView` 换手式转视角（如「看白棱」翻到底层）。
-- **录制**：Playwright 连续录像，`window.__magiccube` 钩子（main.js）驱动
+- **录制**：Playwright 连续录像，`window.__cubingarc` 钩子（main.js）驱动
   `setMode/setLesson/demoStep/rotateView`；CDN 的 three.js 拦截为本地 node_modules。
 - **合成**：按配音时长切段拼接，字幕烧录（libass 384×288 脚本坐标系：字号 13/12、
   MarginV=60、MarginR=170，勿直接套 720p 像素值）。
@@ -119,7 +119,7 @@ python tools/make_lesson_video.py 1B en     # 英文
 
 ### `src/i18n.js` — 三语字典（简体 / 繁體 / English）
 
-- `t(key, vars)` 查词（`{var}` 插值）；`setLocale` / `applyI18n` 切换与静态刷新；localStorage `magiccube.locale` 持久化。
+- `t(key, vars)` 查词（`{var}` 插值）；`setLocale` / `applyI18n` 切换与静态刷新；localStorage `cubingarc.locale` 持久化。
 - 界面静态文案：HTML/模板里挂 `data-i18n="key"`（另有 `data-i18n-title`）。
 - 课程文本键：`stage.{id}.title/.goal`、`lesson.{id}.title/.hint` —— **zh-CN 直接读 lessons.js（单一事实源）**，
   zh-TW / en 在 i18n.js 里给译文，缺译回退 zh-CN。改课程文案改 lessons.js，加翻译加 i18n.js。
@@ -133,7 +133,7 @@ python tools/make_lesson_video.py 1B en     # 英文
 - **`lessons.js`** — 纯数据：7 阶段 15 关的 `setupMoves`/`guideMoves`（Singmaster 字符串）、口诀、遮罩谓词（`MASKS`：cross / firstLayer / firstTwoLayers / topYellow / full）。约定：引导关 `guideMoves` 为 `setupMoves` 的逆序逆向（setup+guide = 恒等，改公式后必须跑 verify，并跑 `node src/tutorial/test.engine.mjs` 与 `test.drag.mjs`）。
   **阶段 1-2（`flip: true`）按"白面朝上"教法**：公式写在顶面视角（U = 屏幕顶面），进关时 `cube.setViewFlip(true)` 整体翻面，
   做完白色层再翻回去就是底层；公式/建题经 `_map`（视角面名 -> 模型面名）换算，用户手动翻面只改显示与按键、不改公式含义。
-- **`engine.js`** — `TutorialEngine` 状态机：公式解析（`R2` 单胶囊 `turns:2`）、步进校验（180° 半完成态：任意向起手 / 同向完成 / 反向退回）、走错红字 + 撤销（快照回滚）、`isSolved` 兜底通关、goal 关判定（`isWhiteCrossSolved`）、单步/自动演示（450ms，`source:'system'`）、localStorage 进度（`magiccube.lbl.progress`）。
+- **`engine.js`** — `TutorialEngine` 状态机：公式解析（`R2` 单胶囊 `turns:2`）、步进校验（180° 半完成态：任意向起手 / 同向完成 / 反向退回）、走错红字 + 撤销（快照回滚）、`isSolved` 兜底通关、goal 关判定（`isWhiteCrossSolved`）、单步/自动演示（450ms，`source:'system'`）、localStorage 进度（`cubingarc.lbl.progress`）。
 - **`ui.js`** — 右侧栏渲染与事件桥接（阶段/子关导航、遮罩开关、公式胶囊、键位提示、工具栏、通关条）。
 - **`verify.js`** — 公式自检：控制台 `import('./src/tutorial/verify.js').then(m => m.run())`，逐关验证 setup+guide 位姿恒等（误差 < 1e-4）。
 

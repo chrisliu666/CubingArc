@@ -12,7 +12,7 @@
 
 import { LESSONS } from './tutorial/lessons.js';
 
-const STORAGE_KEY = 'magiccube.locale';
+const STORAGE_KEY = 'cubingarc.locale';
 export const LOCALES = [
   { id: 'zh-CN', label: '简体中文' },
   { id: 'zh-TW', label: '繁體中文' },

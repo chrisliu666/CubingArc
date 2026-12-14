@@ -7,7 +7,7 @@
  * 运行方式（页面加载后）：
  *   DevTools 控制台执行：
  *     import('./src/tutorial/verify.js').then(m => m.run())
- *   或使用自动化测试脚本调用 window.__magiccube 后动态导入。
+ *   或使用自动化测试脚本调用 window.__cubingarc 后动态导入。
  */
 
 import { parseAlg } from './engine.js';
@@ -34,11 +34,11 @@ function isIdentityState(cube) {
 }
 
 /**
- * @param {{ cube: import('../cube.js').RubiksCube }} [hooks] 默认取 window.__magiccube
+ * @param {{ cube: import('../cube.js').RubiksCube }} [hooks] 默认取 window.__cubingarc
  */
 export async function run(hooks) {
-  const { cube } = hooks ?? window.__magiccube ?? {};
-  if (!cube) throw new Error('未找到魔方实例（window.__magiccube）');
+  const { cube } = hooks ?? window.__cubingarc ?? {};
+  if (!cube) throw new Error('未找到魔方实例（window.__cubingarc）');
 
   const results = [];
   for (const lesson of FLAT_LESSONS) {

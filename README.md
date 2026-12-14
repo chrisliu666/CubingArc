@@ -1,6 +1,6 @@
-# MagicCube — 3D 魔方模拟器
+# CubingArc（魔方轨迹）— 3D 魔方模拟器
 
-一个基于 Three.js 的 3D 魔方模拟器，纯前端运行，无需任何构建工具或后端服务。
+CubingArc（魔方轨迹）是一个基于 Three.js 的 3D 魔方模拟器，纯前端运行，无需任何构建工具或后端服务。
 
 ## 功能
 
@@ -17,7 +17,7 @@
 
 ## 线上快速开始
 
-打开浏览器访问 https://chrisliu666.github.io/MagicCube/ 
+打开浏览器访问 https://chrisliu666.github.io/CubingArc/ 
 
 ## 本地快速开始
 
@@ -152,7 +152,7 @@ import('./src/solver/selftest.js').then(m => m.run())
 ## 目录结构
 
 ```
-magiccube/
+cubingarc/
 ├── index.html       # 入口页面（模式切换栏 + 教学侧栏容器）
 ├── style.css        # 样式
 ├── AGENTS.md        # 项目开发指南

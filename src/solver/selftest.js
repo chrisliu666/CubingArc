@@ -36,7 +36,7 @@ function scramble(state, n) {
  */
 export async function run(opts = {}) {
   const rounds = opts.rounds ?? 30;
-  const cube = opts.cube ?? window.__magiccube?.cube;
+  const cube = opts.cube ?? window.__cubingarc?.cube;
   const results = [];
 
   if (!opts.skipModel) {

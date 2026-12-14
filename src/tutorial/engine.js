@@ -118,7 +118,7 @@ export function keyHint(token, viewFace) {
 
 /* ─── 进度持久化 ─── */
 
-const PROGRESS_KEY = 'magiccube.lbl.progress';
+const PROGRESS_KEY = 'cubingarc.lbl.progress';
 
 function loadProgress() {
   try {
