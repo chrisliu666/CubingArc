@@ -1,10 +1,10 @@
 <div align="center">
 
-[![简体中文](https://img.shields.io/badge/简体中文-切换到中文版-blue?style=for-the-badge)](README_zh-CN.md)
+[![Simplified Chinese](https://img.shields.io/badge/Simplified_Chinese-Read_in_Chinese-blue?style=for-the-badge)](README_zh-CN.md)
 
 </div>
 
-# CubingArc (魔方轨迹) — 3D Rubik's Cube Simulator
+# CubingArc — 3D Rubik's Cube Simulator
 
 Browser-based 3D Rubik's Cube, built on Three.js. No build step, no backend.
 
@@ -46,7 +46,7 @@ Open `http://localhost:8000`.
 
 ### Drag a face
 
-Click and drag on a sticker to turn that face. The turn snaps to the nearest quarter turn; keep dragging for a 180°. A drag under about 30° cancels. Cursor is `grab` over a face, `grabbing` while dragging.
+Click and drag on a sticker to turn that face. The turn snaps to the nearest quarter turn; drag further for a 180°. A drag under about 30° cancels. Cursor is `grab` over a face, `grabbing` while dragging.
 
 ### View
 
@@ -97,7 +97,7 @@ The dropdown on the top mode bar switches Simplified Chinese / Traditional Chine
 
 ## Layer-by-Layer Tutorial
 
-Switch to 【层先法教学】(Layer-by-Layer Tutorial) in the top mode bar. Tutorial mode uses the standard **white on D, yellow on U** scheme and teaches LBL across 7 stages / 15 lessons. The right sidebar is a dark HUD console (amber / steel-blue).
+Switch to **LBL Tutorial** on the top mode bar. Tutorial mode uses the standard **white on D, yellow on U** scheme and walks through LBL in 7 stages / 15 lessons. The right sidebar is a dark HUD console (amber / steel-blue).
 
 **Stages 1–2 teach the "flip it over" habit.** On entering a lesson the cube is turned so white faces up, you build the white layer on top where you can see it, then flip back and that layer becomes the bottom. Algorithms in these two stages are written from that top-face view.
 
@@ -111,10 +111,10 @@ Switch to 【层先法教学】(Layer-by-Layer Tutorial) in the top mode bar. Tu
 | 6 | Permute top corners | 6A Matching "eyes" to the back |
 | 7 | Permute top edges | 7A/7B Counter-/clockwise 3-edge cycle (solved face at B) |
 
-- **Focus mask** — only the stickers you're working on stay colored; toggle 【显示全色】 to see everything
+- **Focus mask** — only the stickers you're working on stay colored; switch to **Full color** to see everything
 - **Algorithm bar** — green check = done, highlight = current step (including a half-done 180°); action text and keys sit underneath
 - **Show step / Auto play** — 450 ms per quarter turn; face turns are locked while playing (view still works)
-- **Wrong moves** — red message plus 【撤销上一步】, or undo it yourself; solving early with another method also counts
+- **Wrong moves** — red message plus **Undo**, or undo it yourself; solving early with another method also counts
 - **Progress** — finished sub-lessons get a green dot, saved in localStorage
 - **Reset view** — floats at the bottom-right of the cube area (key `0`)
 
@@ -175,6 +175,6 @@ cubingarc/
 
 ## Support
 
-If this project is useful to you, a coffee is welcome:
+If this project helps you out, a coffee is welcome:
 
 [Support on Afdian](https://afdian.com/a/chrisliu666)
