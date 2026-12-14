@@ -1,6 +1,6 @@
 <div align="center">
 
-[![Simplified Chinese](https://img.shields.io/badge/Simplified_Chinese-Read_in_Chinese-blue?style=for-the-badge)](README_zh-CN.md)
+[简体中文 / 切换到中文版](README_zh-CN.md)
 
 </div>
 
