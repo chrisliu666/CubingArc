@@ -59,6 +59,45 @@ def unshowB(cue, lead=0.25, dur=450):
     return {"cue": cue, "act": "view", "arg": "unshowB", "lead": lead, "dur": dur}
 
 
+def langseq(*vals, lead=0.3):
+    """语言切换演示：按 seq 依次 select #lang-select"""
+    return {"cue": "English", "act": "lang", "seq": list(vals), "lead": lead}
+
+
+def drag(cue, lead=0.35):
+    """真实鼠标拖拽转面（R 面 90° 圆弧）"""
+    return {"cue": cue, "act": "drag", "lead": lead}
+
+
+def scramble(cue, n=15, lead=0.3):
+    return {"cue": cue, "act": "scramble", "n": n, "lead": lead}
+
+
+def solve(cue, lead=0.3):
+    return {"cue": cue, "act": "solve", "lead": lead}
+
+
+def mode(cue, arg, lead=0.3):
+    return {"cue": cue, "act": "mode", "arg": arg, "lead": lead}
+
+
+def goto(cue, stage, lesson, lead=0.35):
+    return {"cue": cue, "act": "lesson", "stage": stage, "lesson": lesson, "lead": lead}
+
+
+def wrong(cue, face="F", lead=0.35):
+    """故意走错一步（user 来源）→ 教学引擎弹红字"""
+    return {"cue": cue, "act": "wrong", "face": face, "dir": 1, "lead": lead}
+
+
+def undo(cue, lead=0.3):
+    return {"cue": cue, "act": "undo", "lead": lead}
+
+
+def demoall(cue, lead=0.3):
+    return {"cue": cue, "act": "demoall", "lead": lead}
+
+
 LESSONS = {
     # ── 阶段 1：顶层白色十字（flip: 白面朝上） ──
     "1A": {
@@ -193,36 +232,23 @@ LESSONS = {
         ],
     },
     "2C": {
-        "title": "白色朝前（5 遍）", "title_en": "White in front (5 reps)",
+        "title": "白色朝前（逆操作）", "title_en": "White in front (inverse)",
         "stage": 1, "lesson": 2,
         "segments": [
             {"text": "这一关，白角的白色贴纸朝前，正对着自己。", "events": []},
             {"text": "看这个白角，白色朝前。把槽位转到它正上方。",
              "events": [peek("看")]},
-            {"text": "转到正面。第一遍：上、勾、下、回。",
-             "events": [home("转")] + mnemo()},
-            {"text": "第二遍：上、勾、下、回。", "events": mnemo()},
-            {"text": "第三遍：上、勾、下、回。", "events": mnemo()},
-            {"text": "第四遍：上、勾、下、回。", "events": mnemo()},
-            {"text": "第五遍：上、勾、下、回。白角转正，入槽。",
-             "events": mnemo()},
-            {"text": "老手也有捷径：U R U' R'，一遍就能到位。", "events": []},
+            {"text": "转到正面。反过来打：R，U，R 一撇，U 一撇。",
+             "events": [home("转")] + steps(["R", "U", "R'", "U'"])},
+            {"text": "白角转正，一遍入槽。", "events": []},
         ],
         "segments_en": [
             {"text": "This time the white sticker of the corner faces front, straight at you.", "events": []},
             {"text": "Look at this white corner with white in front. Bring its slot right above it.",
              "events": [peek("Look")]},
-            {"text": "Back to the front. First rep: U, R, U prime, R prime.",
-             "events": [home("Back")] + steps(["U", "R", "U'", "R'"])},
-            {"text": "Second rep: U, R, U prime, R prime.",
-             "events": steps(["U", "R", "U'", "R'"])},
-            {"text": "Third rep: U, R, U prime, R prime.",
-             "events": steps(["U", "R", "U'", "R'"])},
-            {"text": "Fourth rep: U, R, U prime, R prime.",
-             "events": steps(["U", "R", "U'", "R'"])},
-            {"text": "Fifth rep: U, R, U prime, R prime. The corner twists in and lands.",
-             "events": steps(["U", "R", "U'", "R'"])},
-            {"text": "Experts have a shortcut too: U R U prime R prime does it in one go.", "events": []},
+            {"text": "Back to the front. Play the mantra backwards: R, U, R prime, U prime.",
+             "events": [home("Back")] + steps(["R", "U", "R'", "U'"])},
+            {"text": "The corner twists in and lands in one go.", "events": []},
         ],
     },
     # ── 阶段 3：中层棱块 ──
@@ -429,6 +455,60 @@ LESSONS = {
             {"text": "R prime, U prime, R prime.", "events": steps(["R'", "U'", "R'"])},
             {"text": "U prime, R prime, U, R prime.", "events": steps(["U'", "R'", "U", "R'"])},
             {"text": "Solved. Done!", "events": []},
+        ],
+    },
+}
+
+
+# ── 介绍片（非关卡）：网站功能 + 课程总览，目标时长 ~30s ──
+# setup: 录制起始状态（缺省 = 教学模式 + 对应关卡）；intro 从自由模式复原态起片。
+# 与 LESSONS 同构合并进 SPECS 供 make_lesson_video.py 查表。
+INTROS = {
+    "intro": {
+        "title": "网站功能与课程总览", "title_en": "Meet CubingArc",
+        "setup": {"mode": "free"},
+        "style": "产品介绍旁白，热情、轻快、有感染力",
+        "style_en": "Upbeat product intro voiceover: warm, clear, engaging.",
+        "rate": "-4%", "rate_en": "+4%",
+        "segments": [
+            {"text": "欢迎来到魔方轨迹，浏览器里的 3D 魔方。",
+             "events": [{"cue": "魔", "act": "view", "arg": "spin2",
+                         "lead": 0.25, "dur": 700},
+                        {"cue": "3D", "act": "move", "face": "R", "dir": 1,
+                         "turns": 1, "lead": 0.2}]},
+            {"text": "自由模式：拖拽转面，任意视角，一键打乱，智能求解自动还原。",
+             "events": [drag("拖"),
+                        {"cue": "视", "act": "view", "arg": "spin", "lead": 0.2, "dur": 450},
+                        scramble("打"), solve("求")]},
+            {"text": "层先法教学：七个阶段、十五关，从白色十字练到六面复原。",
+             "events": [mode("教", "tutorial"),
+                        goto("七", 2, 0), goto("关", 4, 0), goto("复", 6, 1)]},
+            {"text": "每步都有校验，走错红字、可撤销；自动演示公式，通关保存进度。",
+             "events": [wrong("校"), undo("撤"), demoall("演")]},
+            {"text": "支持简体、繁體、English 三语。现在开启你的第一关吧！",
+             "events": [langseq("zh-TW", "en", "zh-CN"), goto("第", 0, 0)]},
+        ],
+        "segments_en": [
+            {"text": "Welcome to CubingArc — a 3D Rubik's cube in your browser.",
+             "events": [{"cue": "CubingArc", "act": "view", "arg": "spin2",
+                         "lead": 0.25, "dur": 700},
+                        {"cue": "3D", "act": "move", "face": "R", "dir": 1,
+                         "turns": 1, "lead": 0.2}]},
+            {"text": "Free mode: drag faces, orbit the view, scramble, and hit solve.",
+             "events": [drag("drag"),
+                        {"cue": "orbit", "act": "view", "arg": "spin",
+                         "lead": 0.2, "dur": 450},
+                        scramble("scramble"), solve("solve")]},
+            {"text": "Or take the course: seven stages, fifteen lessons, "
+                     "white cross to solved.",
+             "events": [mode("course", "tutorial"),
+                        goto("seven", 2, 0), goto("lessons", 4, 0),
+                        goto("solved", 6, 1)]},
+            {"text": "Wrong moves get flagged and undone; the demo finishes the solve.",
+             "events": [wrong("Wrong"), undo("undone"), demoall("demo")]},
+            {"text": "Simplified or Traditional Chinese, or English — "
+                     "start your first lesson now!",
+             "events": [langseq("zh-CN", "zh-TW", "en"), goto("start", 0, 0)]},
         ],
     },
 }

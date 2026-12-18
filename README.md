@@ -104,7 +104,7 @@ Switch to **LBL Tutorial** on the top mode bar. Tutorial mode uses the standard 
 | Stage | Content | Lessons |
 |---|---|---|
 | 1 | White cross (white face up) | 1A Basic cross (any moves), 1B Lift bottom white edges, 1C Flip a twisted edge upright |
-| 2 | White corners (white face up) | 2A White on the right (1×), 2B White on the bottom (3×), 2C White in front (5×) |
+| 2 | White corners (white face up) | 2A White on the right (1×), 2B White on the bottom (3×), 2C White in front (inverse) |
 | 3 | Middle-layer edges | 3A Insert right (UF → FR), 3B Insert left (UF → FL) |
 | 4 | Yellow cross | 4A Straight bar, 4B Nine-o'clock bend |
 | 5 | Whole yellow top | 5A Righty fish, 5B Lefty fish |
